@@ -26,7 +26,6 @@ const int baselineRows[4] = {11, 12, 13, 14};
 
 // Previous values for clearing only what changes
 char prevSensor[4][25];
-char prevBase[4][25];
 
 void drawStaticLabels() {
   // Title
@@ -64,46 +63,37 @@ void displayColorSensorData() {
   }
 }
 
-// Display the green baseline values (Front, Right, Back, Left) — clear old, draw new
+// Display the green baseline values (Front, Right, Back, Left)
+// Call once after calibration/recalibration; the screen is cleared before calling
 void displayGreenBaselineInfo() {
   for (int pos = Front; pos < PositionCount; pos++) {
     // Get the baseline values for the current sensor position
     GreenBaseline baseline = robot.colorSensorGetBaseline(pos);
-    
+
     // Only display baseline if calibrated
     if (!baseline.calibrated) { continue; }
-    
+
     // Format baseline string
     char base[25];
     snprintf(base, sizeof(base), "%s-> H:%3d S:%3d L:%3d",
               sensorLabels[pos], baseline.greenHue, baseline.greenSat, baseline.greenLight);
 
-    // Clear previous baseline
-    robot.screenSetTextColor(ST7735_BLACK);
-    robot.screenPrintText(0, baselineRows[pos], prevBase[pos]);
-
     // Draw new baseline
     robot.screenSetTextColor(ST7735_GREEN);
     robot.screenPrintText(0, baselineRows[pos], base);
-
-    // Store current baseline for next iteration
-    strncpy(prevBase[pos], base, sizeof(prevBase[pos]));
   }
 }
 
 void displayWhiteLine() {
   // Display HSL values and white line detection
+  // Baseline is only drawn once after calibration (see ReCalibrateBaseline)
   displayColorSensorData();
-
-  // Display green baseline values
-  displayGreenBaselineInfo();
 }
 
 void clearPrevData() {
-  // Clear previous sensor and baseline data for display
+  // Clear previous sensor data for display
   for (int pos = Front; pos < PositionCount; pos++) {
     prevSensor[pos][0] = '\0';
-    prevBase[pos][0] = '\0';
   }
 }
 
@@ -131,6 +121,7 @@ void ReCalibrateBaseline() {
   robot.screenClear();
   clearPrevData();
   drawStaticLabels();
+  displayGreenBaselineInfo(); // Draw updated baselines once after recalibration
 }
 
 void setup() {
