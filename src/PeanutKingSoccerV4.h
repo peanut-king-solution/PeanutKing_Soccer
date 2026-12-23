@@ -239,13 +239,6 @@ public:
    */
   HSL colorSensorReadHSL(SensorPos pos);
   /**
-   * Check if a color sensor at the specified position detects a white line
-   * `pos` - Physical position (`Front`, `Right`, `Back`, `Left`)
-   *
-   * `Returns` - `true` if white line detected, `false` otherwise
-   */
-  bool isWhiteLine(SensorPos pos);
-  /**
    * Calibrate the baseline for a color sensor at the specified position
    * `pos` - Physical position (`Front`, `Right`, `Back`, `Left`)
    * `samples` - Number of samples to take for calibration (default: 10)
@@ -258,6 +251,20 @@ public:
    * `Returns` - `GreenBaseline` struct (check `.calibrated` before use)
    */
   GreenBaseline colorSensorGetBaseline(SensorPos pos);
+  /**
+   * Get the white line detection strength at the specified position
+   * `pos` - Physical position (`Front`, `Right`, `Back`, `Left`)
+   *
+   * `Returns` - `currentHue - baseline.greenHue` (positive = hue above baseline)
+   */
+  int16_t getWhiteLineStrength(SensorPos pos);
+  /**
+   * Check if a color sensor at the specified position detects a white line
+   * `pos` - Physical position (`Front`, `Right`, `Back`, `Left`)
+   *
+   * `Returns` - `true` if white line detected, `false` otherwise
+   */
+  bool isWhiteLine(SensorPos pos);
 
 // =============================================================================
 //                    IR Compound Eye Functions (wrapper)

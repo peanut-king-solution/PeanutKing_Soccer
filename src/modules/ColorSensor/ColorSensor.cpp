@@ -313,26 +313,20 @@ GreenBaseline ColorSensor::getBaseline(ColorSensorId n) const
   return _baseline[n];
 }
 
+int16_t ColorSensor::getWhiteLineStrength(ColorSensorId n)
+{
+  if (!portValidCheck(n) || !isEnabled(n) || !_baseline[n].calibrated) return 0;
+
+  HSL hsl = readHSL(n);
+  return (int16_t)hsl.h - (int16_t)_baseline[n].greenHue;
+}
+
 bool ColorSensor::isWhiteLine(ColorSensorId n)
 {
   if (!portValidCheck(n) || !isEnabled(n) || !_baseline[n].calibrated) return false;
 
-  HSL hsl = readHSL(n);
-
-  // 3D detection: Light + Sat + Hue, 2/3 vote
-  // uint8_t lightMargin = _baseline[n].greenLight / 5;
-  // uint8_t satThresh   = (_baseline[n].greenSat * 80) / 100;
-  // uint16_t hueDiff    = abs((int)hsl.h - (int)_baseline[n].greenHue);
-
-  // bool lightCheck = hsl.l > _baseline[n].greenLight + lightMargin;
-  // bool satCheck   = hsl.s < satThresh;
-  // bool hueCheck   = hueDiff > 30;
-
-  // _isWhite[n] = (lightCheck + satCheck + hueCheck) >= 2;
-
   uint16_t hueMargin = _baseline[n].greenHue / 10;
-  bool hueCheck = hsl.h > (_baseline[n].greenHue + hueMargin);
-  _isWhite[n] = hueCheck;
+  _isWhite[n] = getWhiteLineStrength(n) > (int16_t)hueMargin;
 
   return _isWhite[n];
 }

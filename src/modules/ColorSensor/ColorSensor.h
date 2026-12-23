@@ -84,16 +84,13 @@ public:
   bool init(void);
 
   // ============ Sensor Configuration ============
-
   // Check if a color sensor port is valid
   bool portValidCheck(ColorSensorId sensorNum);
-
   /**
    * Convert a SensorPos (Front/Right/Back/Left) to the corresponding ColorSensorId (CL1~CL8)
    * based on the current sensor mapping.
    */
   ColorSensorId getPortFromPos(SensorPos pos);
-
   /**
    * Assign which color sensor (CL1~CL8) is connected to which position
    *
@@ -109,7 +106,6 @@ public:
   void mapPort(ColorSensorId Front, ColorSensorId Right, ColorSensorId Back, ColorSensorId Left);
 
   // ============ Sensor Enable/Disable ============
-
   /**
    * Set which sensors are enabled using bitmask
    * Disabled sensors return 0 when read
@@ -120,7 +116,6 @@ public:
    * Default: `0x0F` (`CL1`-`CL4` sensors enabled)
    */
   void setEnableMask(uint8_t mask);
-
   /**
    * Enable or disable a single color sensor
    *
@@ -128,7 +123,6 @@ public:
    * `enabled` - `true` to enable, `false` to disable
    */
   void enable(ColorSensorId sensor, bool enabled);
-
   /**
    * Check if a sensor is enabled
    *
@@ -137,7 +131,6 @@ public:
   bool isEnabled(ColorSensorId sensor) const;
 
   // ============ Read Functions ============
-
   /**
    * Read RGBC raw values from a sensor (register 0x02, 8 bytes)
    * Raw photodiode spectral responsivity data (0-65535 each)
@@ -146,7 +139,6 @@ public:
    * `Returns` - RGBC structure, returns {0,0,0,0} if disabled
    */
   RGBC readRGBRaw(ColorSensorId sensorNum);
-
   /**
    * Read HSL values from a sensor (register 0x03, 4 bytes)
    * `sensorNum` - Sensor ID (`CL1` - `CL8`)
@@ -154,7 +146,6 @@ public:
    * `Returns` - HSL structure, returns {0,0,0} if disabled
    */
   HSL readHSL(ColorSensorId sensorNum);
-
   /**
    * Read RGB values from a sensor (register 0x08, 3 bytes)
    * Calculated RGB values (0-255 each)
@@ -173,7 +164,6 @@ public:
    * `Returns` - `true` if successful, `false` if disabled
    */
   bool whiteLedOn(ColorSensorId sensorNum);
-
   /**
    * Turn off the bottom white LED (register 0x05)
    * `sensorNum` - Sensor ID (`CL1` - `CL8`)
@@ -181,7 +171,6 @@ public:
    * `Returns` - `true` if successful, `false` if disabled
    */
   bool whiteLedOff(ColorSensorId sensorNum);
-
   /**
    * Turn on the top RGBW LED (register 0x06)
    * Shows the detected color from address 0x01
@@ -190,7 +179,6 @@ public:
    * `Returns` - `true` if successful, `false` if disabled
    */
   bool rgbwLedOn(ColorSensorId sensorNum);
-
   /**
    * Turn off the top RGBW LED (register 0x07)
    * `sensorNum` - Sensor ID (`CL1` - `CL8`)
@@ -200,7 +188,6 @@ public:
   bool rgbwLedOff(ColorSensorId sensorNum);
 
   // ============ White Line Detection Functions ============
-
   /**
    * Calibrate white line baseline (call when sensor is on green field)
    * `sensorNum` - Sensor ID (`CL1` - `CL8`)
@@ -209,7 +196,6 @@ public:
    * `Returns` - `true` if calibration successful, `false` if disabled or invalid port
    */
   bool calBaseline(ColorSensorId sensorNum, uint8_t samples = 10);
-
   /**
    * Get the calibrated baseline for a sensor
    * `sensorNum` - Sensor ID (`CL1` - `CL8`)
@@ -217,7 +203,14 @@ public:
    * `Returns` - GreenBaseline struct (check `.calibrated` before use)
    */
   GreenBaseline getBaseline(ColorSensorId sensorNum) const;
-
+  /**
+   * Get the white line detection strength as the difference between the current
+   * hue and the calibrated green baseline hue
+   * `sensorNum` - Sensor ID (`CL1` - `CL8`)
+   *
+   * `Returns` - `currentHue - baseline.greenHue` (positive = hue above baseline)
+   */
+  int16_t getWhiteLineStrength(ColorSensorId sensorNum);
   /**
    * Check if sensor detects white line (baseline comparison)
    * `sensorNum` - Sensor ID (`CL1` - `CL8`)

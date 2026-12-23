@@ -198,17 +198,11 @@ void PeanutKingSoccerV4::colorSensorConfiguration(ColorSensorId Front, ColorSens
 RGBC PeanutKingSoccerV4::colorSensorReadRGBC(SensorPos pos) {
   return colorSensor.readRGBRaw(colorSensor.getPortFromPos(pos));
 }
-
 RGB PeanutKingSoccerV4::colorSensorReadRGB(SensorPos pos) {
   return colorSensor.readRGB(colorSensor.getPortFromPos(pos));
 }
-
 HSL PeanutKingSoccerV4::colorSensorReadHSL(SensorPos pos) {
   return colorSensor.readHSL(colorSensor.getPortFromPos(pos));
-}
-
-bool PeanutKingSoccerV4::isWhiteLine(SensorPos pos) {
-  return colorSensor.isWhiteLine(colorSensor.getPortFromPos(pos));
 }
 
 void PeanutKingSoccerV4::colorSensorCalBaseline(SensorPos pos, uint8_t samples) {
@@ -216,6 +210,12 @@ void PeanutKingSoccerV4::colorSensorCalBaseline(SensorPos pos, uint8_t samples) 
 }
 GreenBaseline PeanutKingSoccerV4::colorSensorGetBaseline(SensorPos pos) {
   return colorSensor.getBaseline(colorSensor.getPortFromPos(pos));
+}
+int16_t PeanutKingSoccerV4::getWhiteLineStrength(SensorPos pos) {
+  return colorSensor.getWhiteLineStrength(colorSensor.getPortFromPos(pos));
+}
+bool PeanutKingSoccerV4::isWhiteLine(SensorPos pos) {
+  return colorSensor.isWhiteLine(colorSensor.getPortFromPos(pos));
 }
 
 /* =============================================================================
