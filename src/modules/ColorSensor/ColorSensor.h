@@ -212,6 +212,20 @@ public:
    */
   int16_t getWhiteLineStrength(ColorSensorId sensorNum);
   /**
+   * Get the white line detection threshold (hue margin) for a sensor
+   * `sensorNum` - Sensor ID (`CL1` - `CL8`)
+   *
+   * `Returns` - threshold (`baseline.greenHue / 10`), 0 if disabled or not calibrated
+   */
+  int16_t getWhiteLineThreshold(ColorSensorId sensorNum);
+  /**
+   * Get the white line strength as a percentage of the threshold
+   * `sensorNum` - Sensor ID (`CL1` - `CL8`)
+   *
+   * `Returns` - 0-100 (100 = white line), 0 if disabled, not calibrated or below baseline
+   */
+  int16_t getWhiteLinePercent(ColorSensorId sensorNum);
+  /**
    * Check if sensor detects white line (baseline comparison)
    * `sensorNum` - Sensor ID (`CL1` - `CL8`)
    *

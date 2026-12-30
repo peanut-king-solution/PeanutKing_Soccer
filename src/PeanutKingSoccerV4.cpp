@@ -142,28 +142,22 @@
     uint16_t compassReading = 65535; // Default to invalid value
     // If compass correction is enabled, read the compass heading
     if (compassCorrectEnabled) { compassReading = compassRead(); }
-    // Check out-of-bounds status using color sensors (only when prevention is enabled)
-    bool isOutBound[4] = {false, false, false, false};
-    if (outBoundPreventEnabled) {
-      isOutBound[0] = this->isWhiteLine(Front); // Front
-      isOutBound[1] = this->isWhiteLine(Right); // Right
-      isOutBound[2] = this->isWhiteLine(Back); // Back
-      isOutBound[3] = this->isWhiteLine(Left); // Left
-    }
-
     // Determine movement method based on enabled features
     WheelSpeeds ws = {0, 0, 0, 0}; // Initialize wheel speeds (RF, RB, LB, LF)
-    // If both compass correction and out-of-bounds prevention are enabled, use correctedMove
-    if (compassCorrectEnabled && outBoundPreventEnabled) {
-      ws = movement.correctedMove(mAngle, mSpeed, compassReading, isOutBound);
+    if (outBoundPreventEnabled) {
+      int16_t whitePct[4];
+      for (uint8_t pos = Front; pos < PositionCount; pos++) {
+        whitePct[pos] = getWhiteLinePercent(static_cast<SensorPos>(pos));
+      }
+      if (compassCorrectEnabled) {
+        ws = movement.correctedMove(mAngle, mSpeed, compassReading, whitePct);
+      } else {
+        ws = movement.outBoundPrevent(mAngle, mSpeed, whitePct);
+      }
     }
     // If only compass correction is enabled, use withCorr
     else if (compassCorrectEnabled) {
       ws = movement.withCorr(mAngle, mSpeed, compassReading);
-    }
-    // If only out-of-bounds prevention is enabled, use outBoundPrevent
-    else if (outBoundPreventEnabled) {
-      ws = movement.outBoundPrevent(mAngle, mSpeed, isOutBound);
     }
     // If neither feature is enabled, move without any corrections
     else {
@@ -213,6 +207,12 @@ GreenBaseline PeanutKingSoccerV4::colorSensorGetBaseline(SensorPos pos) {
 }
 int16_t PeanutKingSoccerV4::getWhiteLineStrength(SensorPos pos) {
   return colorSensor.getWhiteLineStrength(colorSensor.getPortFromPos(pos));
+}
+int16_t PeanutKingSoccerV4::getWhiteLineThreshold(SensorPos pos) {
+  return colorSensor.getWhiteLineThreshold(colorSensor.getPortFromPos(pos));
+}
+int16_t PeanutKingSoccerV4::getWhiteLinePercent(SensorPos pos) {
+  return colorSensor.getWhiteLinePercent(colorSensor.getPortFromPos(pos));
 }
 bool PeanutKingSoccerV4::isWhiteLine(SensorPos pos) {
   return colorSensor.isWhiteLine(colorSensor.getPortFromPos(pos));

@@ -321,12 +321,24 @@ int16_t ColorSensor::getWhiteLineStrength(ColorSensorId n)
   return (int16_t)hsl.h - (int16_t)_baseline[n].greenHue;
 }
 
+int16_t ColorSensor::getWhiteLineThreshold(ColorSensorId n)
+{
+  if (!portValidCheck(n) || !isEnabled(n) || !_baseline[n].calibrated) return 0;
+  return _baseline[n].greenHue / 10;
+}
+
+int16_t ColorSensor::getWhiteLinePercent(ColorSensorId n)
+{
+  int16_t threshold = getWhiteLineThreshold(n);
+  int16_t strength = getWhiteLineStrength(n);
+  if (threshold <= 0 || strength <= 0) return 0;
+  long percent = (long)strength * 100 / threshold;
+  return (int16_t)constrain(percent, 0L, 100L);
+}
+
 bool ColorSensor::isWhiteLine(ColorSensorId n)
 {
-  if (!portValidCheck(n) || !isEnabled(n) || !_baseline[n].calibrated) return false;
-
-  uint16_t hueMargin = _baseline[n].greenHue / 10;
-  _isWhite[n] = getWhiteLineStrength(n) > (int16_t)hueMargin;
-
+  int16_t threshold = getWhiteLineThreshold(n);
+  _isWhite[n] = threshold > 0 && getWhiteLineStrength(n) > threshold;
   return _isWhite[n];
 }

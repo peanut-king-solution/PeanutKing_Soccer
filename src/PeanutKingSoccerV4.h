@@ -193,9 +193,6 @@ public:
    * 2. `compassCorrectEnabled` = true only → compass correction only
    * 3. `outBoundPreventEnabled` = true only → out-of-bounds prevention only
    * 4. both = false → direct movement without corrections
-   *
-   * `Note:` Out-of-bounds prevention is not yet implemented, so `outBoundPreventEnabled`
-   * defaults to `false`. Enable it only when the algorithm is ready.
    */
   void move(float mAngle, float mSpeed, float rotate = 0);
 
@@ -258,6 +255,20 @@ public:
    * `Returns` - `currentHue - baseline.greenHue` (positive = hue above baseline)
    */
   int16_t getWhiteLineStrength(SensorPos pos);
+  /**
+   * Get the white line detection threshold (hue margin) at the specified position
+   * `pos` - Physical position (`Front`, `Right`, `Back`, `Left`)
+   *
+   * `Returns` - threshold (`baseline.greenHue / 10`), 0 if disabled or not calibrated
+   */
+  int16_t getWhiteLineThreshold(SensorPos pos);
+  /**
+   * Get the white line strength as a percentage of the threshold
+   * `pos` - Physical position (`Front`, `Right`, `Back`, `Left`)
+   *
+   * `Returns` - 0-100 (100 = white line)
+   */
+  int16_t getWhiteLinePercent(SensorPos pos);
   /**
    * Check if a color sensor at the specified position detects a white line
    * `pos` - Physical position (`Front`, `Right`, `Back`, `Left`)
