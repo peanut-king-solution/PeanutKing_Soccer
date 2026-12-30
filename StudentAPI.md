@@ -478,7 +478,19 @@ void loop() {
 | `bool` | `compassCorrectEnabled` | Enables or disables **compass correction for movement**. When enabled, the robot will always try to facing the default direction (0 degrees) | `true` |
 | `bool` | `outBoundPreventEnabled` | Enables or disables **out-of-bounds prevention**. When enabled, the robot will move to opposite side if it detects that it is about to go out of bounds | `false` |
 
-> **Note**: Out-of-bounds prevention slows the robot towards the white line (`movement.strengthSplitPct` below) and reverses inward above it. Tune via `robot.movement.escapeSpeedMin/escapeSpeedMax/softMinSpeed/slowCurvePower/strengthSplitPct`.
+> **Note**: Out-of-bounds prevention slows the robot towards the white line (`movement.strengthSplitPct` below) and reverses inward above it. Tune via the public fields on `robot.movement`:
+
+| Field | Default | Meaning | Raise | Lower |
+| ----- | ------- | ------- | ----- | ----- |
+| `strengthSplitPct` | `60` | `whitePct` where slow zone ends / reverse starts | longer slow zone, reverses later | reverses earlier |
+| `softMinSpeed` | `75` | lowest speed in the slow zone | keeps momentum longer | creeps in slowly |
+| `slowCurvePower` | `2.7` | slow-down curve exponent (`1` = linear) | starts slowing earlier | waits until close to the line |
+| `escapeSpeedMin` | `80` | reverse speed at the start of reverse zone | stronger push-back from the line | gentler start |
+| `escapeSpeedMax` | `200` | reverse speed at `whitePct == 100` | faster return (may overshoot) | slower, more precise |
+
+`whitePct` is `robot.getWhiteLinePercent(pos)` (0–100% of the threshold). Its sensitivity is tuned separately with `robot.colorSensor.whiteLineThresholdDivisor` (see [Color Sensor](#color-sensor---color-sensor-data-reading)).
+
+See [examples/Version4/OutOfBoundTune/OutOfBoundTune.ino](examples/Version4/OutOfBoundTune/OutOfBoundTune.ino) for a ready example that tunes all of these parameters.
 
 ### Functions of Movement control
 
@@ -720,16 +732,25 @@ bool isWhiteLine(SensorPos pos);
 | `true` | The color sensor detects a white line. |
 | `false` | The color sensor does not detect a white line. |
 
-The implementation uses `greenHue / 10` as the hue margin and checks hue only. During `robot.init()`, only currently enabled color sensors are calibrated (by default CL1–CL4).
+The implementation uses `greenHue / divisor` as the hue margin (divisor = `robot.colorSensor.whiteLineThresholdDivisor`, default `10`) and checks hue only. During `robot.init()`, only currently enabled color sensors are calibrated (by default CL1–CL4).
 
 #### getWhiteLineStrength / getWhiteLinePercent / getWhiteLineThreshold
 
 ```cpp
 int16_t getWhiteLineStrength(SensorPos pos);
 int16_t getWhiteLinePercent(SensorPos pos);
+int16_t getWhiteLineThreshold(SensorPos pos);
 ```
 
-**Description**: `getWhiteLineStrength` returns `currentHue - baseline.greenHue`. `getWhiteLinePercent` returns that strength as 0–100% of the threshold (`baseline.greenHue / 10`); 100 means white line. Used by out-of-bounds prevention.
+**Description**: `getWhiteLineStrength` returns `currentHue - baseline.greenHue`. `getWhiteLineThreshold` returns `baseline.greenHue / robot.colorSensor.whiteLineThresholdDivisor`. `getWhiteLinePercent` returns the strength as 0–100% of the threshold; 100 means white line. Used by out-of-bounds prevention.
+
+**White line tuning**: `robot.colorSensor.whiteLineThresholdDivisor` (default `10`) controls the threshold. Smaller = more sensitive (easier to detect white), larger = more stable. `0` disables detection.
+
+```cpp
+robot.colorSensor.whiteLineThresholdDivisor = 12; // less sensitive / more stable
+```
+
+See [examples/Version4/OutOfBoundTune/OutOfBoundTune.ino](examples/Version4/OutOfBoundTune/OutOfBoundTune.ino) for a ready example that tunes this together with the out-of-bounds prevention parameters.
 
 #### colorSensorCalBaseline
 
@@ -836,6 +857,8 @@ void loop() {
 [examples/Version4/ScreenWhiteLine/ScreenWhiteLine.ino (required Color Sensor)](examples/Version4/ScreenWhiteLine/ScreenWhiteLine.ino)
 
 [examples/Version4/OutOfBound/OutOfBound.ino](examples/Version4/OutOfBound/OutOfBound.ino)
+
+[examples/Version4/OutOfBoundTune/OutOfBoundTune.ino (required Color Sensor)](examples/Version4/OutOfBoundTune/OutOfBoundTune.ino)
 
 ## CompoundEye — Infrared Ray Compound Eye
 

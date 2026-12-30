@@ -324,11 +324,11 @@ robot.move(90, 100, 50);            // Move 90° at speed 100, rotate 50
 |--------|------|---------|-------------|
 | `compassDeadZone` | `float` | `0.05` | Compass rotation dead zone — errors below this are ignored to prevent oscillation |
 | `minRotateSpeed` | `float` | `60.0` | Minimum rotation speed — PID correction smaller than this is clamped up so the robot still turns |
-| `escapeSpeedMin` | `int16_t` | `80` | Reverse speed when entering the reverse zone |
-| `escapeSpeedMax` | `int16_t` | `200` | Escape speed at strength 100% (white line) |
-| `softMinSpeed` | `int16_t` | `75` | Minimum speed while slowing down before the white line |
-| `slowCurvePower` | `float` | `2.7` | Slow-down curve exponent (>1 = slows down earlier) |
-| `strengthSplitPct` | `int16_t` | `60` | Strength percent where slow-down ends and reverse starts |
+| `escapeSpeedMin` | `int16_t` | `80` | Reverse speed when entering the reverse zone (`whitePct == strengthSplitPct`). Raise if the robot is too weak to push back from the line; lower for a gentle start |
+| `escapeSpeedMax` | `int16_t` | `200` | Escape speed at `whitePct == 100` (white line). Raise for a faster push-back (may overshoot); lower for a slower, more precise return |
+| `softMinSpeed` | `int16_t` | `75` | Lowest movement speed in the slow zone. Raise to keep momentum until close to the line; lower to creep in slowly |
+| `slowCurvePower` | `float` | `2.7` | Slow-down curve exponent (`slowFactor = minMoveFactor + (1-minMoveFactor) * (1-caution)^power`). Higher = starts slowing earlier; `1` = linear; lower = waits until close to the line |
+| `strengthSplitPct` | `int16_t` | `60` | `whitePct` where the slow zone ends and the reverse zone starts. Higher = longer slow zone (starts reversing later); lower = reverses earlier / harder |
 | `motorPID` | `PIDController` | `Kp=300.0, Ki=1.0, Kd=2.0` | Compass correction PID controller — tune via `motorPID.setKp()` etc. |
 | `converter` | `Converter` | reset | Movement coordinate system — via `converter.rotate()`/`converter.flip()`/`converter.reset()` |
 
@@ -404,6 +404,9 @@ Supports up to `8` color sensors (`CL1`–`CL8`), communicating via software I2C
 | `colorSensorReadRGB(pos)` | Read RGB by position |
 | `colorSensorReadHSL(pos)` | Read HSL by position |
 | `isWhiteLine(pos)` | White line detection by position |
+| `getWhiteLineStrength(pos)` | White line hue strength `currentHue - baseline.greenHue` |
+| `getWhiteLineThreshold(pos)` | White line threshold `baseline.greenHue / whiteLineThresholdDivisor` |
+| `getWhiteLinePercent(pos)` | White line strength as 0–100% of the threshold |
 | `colorSensorCalBaseline(pos, samples=10)` | Calibrate baseline by position |
 | `colorSensorGetBaseline(pos)` | Get baseline by position |
 
@@ -454,6 +457,21 @@ For direct port-based control. Ports take `ColorSensorId` (`CL1`–`CL8`), not p
 | `calBaseline(ColorSensorId, samples=10)` | Calibrate baseline of green field (HSL averaging) |
 | `getBaseline(ColorSensorId)` | Get calibrated `GreenBaseline` struct |
 | `isWhiteLine(ColorSensorId)` | Check if sensor detects white line (hue deviation from green baseline) |
+| `getWhiteLineStrength(ColorSensorId)` | White line hue strength `currentHue - baseline.greenHue` |
+| `getWhiteLineThreshold(ColorSensorId)` | White line threshold `baseline.greenHue / whiteLineThresholdDivisor` |
+| `getWhiteLinePercent(ColorSensorId)` | White line strength as 0–100% of the threshold |
+
+#### Tuning
+
+| Member | Type | Default | Description |
+|--------|------|---------|-------------|
+| `whiteLineThresholdDivisor` | `uint16_t` | `10` | `threshold = baseline.greenHue / whiteLineThresholdDivisor`. Smaller = more sensitive (easier to detect white), larger = more stable. `0` disables detection. |
+
+```cpp
+robot.colorSensor.whiteLineThresholdDivisor = 12; // less sensitive / more stable
+```
+
+See [OutOfBoundTune](examples/Version4/OutOfBoundTune/OutOfBoundTune.ino) for a ready example that tunes this together with the out-of-bounds prevention parameters.
 
 #### White Line Detection (Plan A: Baseline)
 
@@ -462,7 +480,7 @@ The white line detection uses a **calibrated baseline** approach:
 1. **Calibration** (`calBaseline()`): Call once on green field. Averages 10 HSL samples to establish the green baseline (Hue, Saturation, Lightness).
 
 2. **Detection** (`isWhiteLine()`): Compares the current hue reading against the calibrated green baseline hue:
-   - `hueThreshold = greenHue / 8` (dynamic, adapts to the green field hue)
+   - `hueThreshold = greenHue / whiteLineThresholdDivisor` (default divisor `10`, dynamic, adapts to the green field hue)
    - White is detected when the current hue is **more than one threshold above the baseline hue** (`hsl.h > greenHue + hueThreshold`)
 
    The comparison uses a single hue-deviation check against the calibrated baseline, keeping the threshold adaptive to lighting conditions.
@@ -523,6 +541,8 @@ void loop() {
 [examples/Version4/ScreenWhiteLine/ScreenWhiteLine.ino](examples/Version4/ScreenWhiteLine/ScreenWhiteLine.ino)
 
 [examples/Version4/OutOfBound/OutOfBound.ino](examples/Version4/OutOfBound/OutOfBound.ino)
+
+[examples/Version4/OutOfBoundTune/OutOfBoundTune.ino](examples/Version4/OutOfBoundTune/OutOfBoundTune.ino) — tuning guide for `whiteLineThresholdDivisor`, `strengthSplitPct`, `softMinSpeed`, `slowCurvePower`, `escapeSpeedMin/Max` (see [Movement Tuning Parameters](#tuning-parameters) and [ColorSensor Tuning](#tuning))
 
 ---
 
@@ -1338,6 +1358,7 @@ robot.movement.motorPID.setKd(1.0);     // Tune derivative gain
 | [ScreenCompoundEye](examples/Version4/ScreenCompoundEye/ScreenCompoundEye.ino) | Screen + compound eye integration (6×2 grid display + angle pointer) |
 | [ScreenUltrasound](examples/Version4/ScreenUltrasound/ScreenUltrasound.ino) | Screen + ultrasonic integration (4 distances with labels) |
 | [ScreenWhiteLine](examples/Version4/ScreenWhiteLine/ScreenWhiteLine.ino) | Screen + color sensor white line detection (HSL + baseline display) |
+| [OutOfBoundTune](examples/Version4/OutOfBoundTune/OutOfBoundTune.ino) | Tune out-of-bounds prevention + color sensor white line threshold (button presets + live pct) |
 | [Ultrasound](examples/Version4/Ultrasound/Ultrasound.ino) | Ultrasound sensor (configuration, enable/disable, distance reading) |
 
 ---
