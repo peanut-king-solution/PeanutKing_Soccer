@@ -6,6 +6,8 @@
  * Important: To make the white line detection work correctly and more accurate, 
  * you should place the robot (especially the color sensor) on a green surface 
  * (like a green field), it will auto calculate the threshold value for white line detection.
+ * Move the robot around the green field while calibration runs (~5 s) so the
+ * baseline averages over the field.
  * If the robot is placed on a different color surface, 
  * the white line detection may not work as expected.
  */

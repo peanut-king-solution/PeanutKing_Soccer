@@ -12,6 +12,8 @@
  *
  * Use this example to find the right values for your field:
  *   1. Put the robot on the green field (baseline is calibrated in robot.init()).
+ *      Move the robot around the field during calibration (~5 s) so the
+ *      baseline covers the whole green area.
  *   2. Read the live "s:<strength> t:<threshold>" on screen / Serial and note
  *      what pct you see when the sensor first sees the white line.
  *   3. Pick a profile or edit the `profiles[]` table, re-flash, and watch the
@@ -164,10 +166,13 @@ void drawWhitePct() {
 
 // Show "Calibrating...", re-sample the green baseline for all 4 sensors, then
 // clear the screen and let the loop draw the refreshed values.
+// Move the robot around the green field while this runs (~5 s) so the
+// baseline averages over the field instead of a single spot.
 void recalibrate() {
   robot.screenClear();
   robot.screenSetTextColor(ST7735_WHITE);
-  robot.screenPrintText(0, 0, "Calibrating...");
+  robot.screenPrintText(0, 0, "Move robot on green");
+  robot.screenPrintText(0, 1, "Calibrating ~5s...");
   for (int pos = Front; pos < PositionCount; pos++) {
     robot.colorSensorCalBaseline((SensorPos)pos);
   }
@@ -177,7 +182,7 @@ void recalibrate() {
 }
 
 void setup() {
-  robot.init(); // Calibrates color sensor baselines on the green field
+  robot.init(); // Calibrates color sensor baselines (~5 s, move robot on green field)
 
   // Enable both guards so move() uses Movement::correctedMove():
   // white-line slow-down + inward reverse, plus compass heading correction.

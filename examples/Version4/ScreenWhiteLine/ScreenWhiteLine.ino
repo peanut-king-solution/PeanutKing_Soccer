@@ -13,8 +13,8 @@
  *   Row13: B-> H:125 S:52 L:44
  *   Row14: L-> H:128 S:48 L:46
  *
- * Calibration: runs at startup — ensure robot is on green field.
- * Button1: recalibrate baseline (press)
+ * Calibration: runs at startup (~5 s) — move the robot around the green field.
+ * Button1: recalibrate baseline (press) — move the robot around the green field.
  */
 
 #include <PeanutKingSoccerV4.h>
@@ -98,11 +98,14 @@ void clearPrevData() {
 }
 
 void ReCalibrateBaseline() {
-  // Clear previous data and display "Calibrating..." message
+  // Clear previous data and display "Calibrating..." message.
+  // Ask the user to move the robot around the green field while this runs
+  // (~5 s for 4 sensors at the default sample count).
   clearPrevData();
   robot.screenClear();
   robot.screenSetTextColor(ST7735_WHITE);
-  robot.screenPrintText(0, 0, "Calibrating...");
+  robot.screenPrintText(0, 0, "Move robot on green");
+  robot.screenPrintText(0, 1, "Calibrating ~5s...");
 
   // Recalibrate baseline for all 4 sensors
   for (int pos = Front; pos < PositionCount; pos++) {
