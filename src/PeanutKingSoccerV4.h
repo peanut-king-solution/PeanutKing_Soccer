@@ -259,7 +259,7 @@ public:
    * Get the white line detection threshold (hue margin) at the specified position
    * `pos` - Physical position (`Front`, `Right`, `Back`, `Left`)
    *
-   * `Returns` - threshold (`baseline.greenHue / 10`), 0 if disabled or not calibrated
+   * `Returns` - threshold (`baseline.greenHue / whiteLineThresholdDivisor`), 0 if disabled or not calibrated
    */
   int16_t getWhiteLineThreshold(SensorPos pos);
   /**

@@ -83,6 +83,12 @@ public:
   // init function to initialize the color sensor module
   bool init(void);
 
+  // --- Tuning parameters (public) ---
+
+  /** White line threshold divisor: threshold = baseline.greenHue / divisor.
+   *  Smaller = more sensitive (easier to detect white), larger = more stable. */
+  uint16_t whiteLineThresholdDivisor = 10;
+
   // ============ Sensor Configuration ============
   // Check if a color sensor port is valid
   bool portValidCheck(ColorSensorId sensorNum);
@@ -215,7 +221,7 @@ public:
    * Get the white line detection threshold (hue margin) for a sensor
    * `sensorNum` - Sensor ID (`CL1` - `CL8`)
    *
-   * `Returns` - threshold (`baseline.greenHue / 10`), 0 if disabled or not calibrated
+   * `Returns` - threshold (`baseline.greenHue / whiteLineThresholdDivisor`), 0 if disabled or not calibrated
    */
   int16_t getWhiteLineThreshold(ColorSensorId sensorNum);
   /**

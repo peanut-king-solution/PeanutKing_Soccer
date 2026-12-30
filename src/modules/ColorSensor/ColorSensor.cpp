@@ -324,7 +324,8 @@ int16_t ColorSensor::getWhiteLineStrength(ColorSensorId n)
 int16_t ColorSensor::getWhiteLineThreshold(ColorSensorId n)
 {
   if (!portValidCheck(n) || !isEnabled(n) || !_baseline[n].calibrated) return 0;
-  return _baseline[n].greenHue / 10;
+  if (whiteLineThresholdDivisor == 0) return 0;
+  return _baseline[n].greenHue / whiteLineThresholdDivisor;
 }
 
 int16_t ColorSensor::getWhiteLinePercent(ColorSensorId n)
