@@ -755,15 +755,15 @@ See [examples/Version4/OutOfBoundTune/OutOfBoundTune.ino](examples/Version4/OutO
 #### colorSensorCalBaseline
 
 ```cpp
-void colorSensorCalBaseline(SensorPos pos, uint8_t samples = 10);
+void colorSensorCalBaseline(SensorPos pos, uint8_t samples = 125);
 ```
 
-**Description**: Calibrates the white line detection baseline by sampling the sensor values while the sensor is over a green surface. This should be called with the robot placed on the green field before using `isWhiteLine()`. By default, it is already called during initialization (`robot.init()`).
+**Description**: Calibrates the white line detection baseline by sampling the sensor values while the sensor is over a green surface. This should be called with the robot placed on the green field before using `isWhiteLine()`. By default, it is already called during initialization (`robot.init()`). **Move the robot around the green field while calibration runs** so the baseline averages over the field instead of a single spot. With the default `125` samples at 10 ms/sample this takes ~1.25 s per sensor (~5 s for the 4 default sensors).
 
 | Type | Parameter | Description |
 | ---- | --------- | ----------- |
 | `SensorPos` | `pos` | The physical position of the color sensor to calibrate (Front, Right, Back, Left) |
-| `uint8_t` | `samples` | Number of samples to average for calibration (default: 10) |
+| `uint8_t` | `samples` | Number of samples to average for calibration (default: 125, ~1.25 s per sensor) |
 
 #### colorSensorGetBaseline
 

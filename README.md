@@ -407,7 +407,7 @@ Supports up to `8` color sensors (`CL1`–`CL8`), communicating via software I2C
 | `getWhiteLineStrength(pos)` | White line hue strength `currentHue - baseline.greenHue` |
 | `getWhiteLineThreshold(pos)` | White line threshold `baseline.greenHue / whiteLineThresholdDivisor` |
 | `getWhiteLinePercent(pos)` | White line strength as 0–100% of the threshold |
-| `colorSensorCalBaseline(pos, samples=10)` | Calibrate baseline by position |
+| `colorSensorCalBaseline(pos, samples=125)` | Calibrate baseline by position (move robot around the green field while it runs, ~1.25 s per sensor, ~5 s for 4 sensors) |
 | `colorSensorGetBaseline(pos)` | Get baseline by position |
 
 #### Data Structures
@@ -454,7 +454,7 @@ For direct port-based control. Ports take `ColorSensorId` (`CL1`–`CL8`), not p
 | `rgbwLedOn(ColorSensorId)` | Turn on top RGBW LED (which shows detected color) |
 | `rgbwLedOff(ColorSensorId)` | Turn off top RGBW LED (which shows detected color) |
 | `mapPort(ColorSensorId F, R, B, L)` | Map sensors to front/right/back/left positions |
-| `calBaseline(ColorSensorId, samples=10)` | Calibrate baseline of green field (HSL averaging) |
+| `calBaseline(ColorSensorId, samples=125)` | Calibrate baseline of green field (HSL averaging, ~1.25 s per sensor) |
 | `getBaseline(ColorSensorId)` | Get calibrated `GreenBaseline` struct |
 | `isWhiteLine(ColorSensorId)` | Check if sensor detects white line (hue deviation from green baseline) |
 | `getWhiteLineStrength(ColorSensorId)` | White line hue strength `currentHue - baseline.greenHue` |
@@ -477,7 +477,7 @@ See [OutOfBoundTune](examples/Version4/OutOfBoundTune/OutOfBoundTune.ino) for a 
 
 The white line detection uses a **calibrated baseline** approach:
 
-1. **Calibration** (`calBaseline()`): Call once on green field. Averages 10 HSL samples to establish the green baseline (Hue, Saturation, Lightness).
+1. **Calibration** (`calBaseline()`): Call once on green field. Averages 125 HSL samples (~1.25 s per sensor, ~5 s for the 4 default sensors) to establish the green baseline (Hue, Saturation, Lightness). Move the robot around the green field while it runs so the baseline averages over the field instead of a single spot.
 
 2. **Detection** (`isWhiteLine()`): Compares the current hue reading against the calibrated green baseline hue:
    - `hueThreshold = greenHue / whiteLineThresholdDivisor` (default divisor `10`, dynamic, adapts to the green field hue)
