@@ -2,6 +2,7 @@
 #define COLORSENSOR_H
 
 #define COLOR_SENSOR_ADDRESS 0x11 // Color sensor I2C address
+#define CALIBRATION_SAMPLES 125   // Default number of samples for baseline calibration (~1.25 s per sensor)
 
 #include <Arduino.h>
 #include "PeanutKingDef.h"
@@ -195,13 +196,16 @@ public:
 
   // ============ White Line Detection Functions ============
   /**
-   * Calibrate white line baseline (call when sensor is on green field)
+   * Calibrate white line baseline (call when sensor is on green field).
+   * Move the robot around the green field while this runs so the baseline
+   * averages over the field instead of a single spot.
    * `sensorNum` - Sensor ID (`CL1` - `CL8`)
-   * `samples`   - Number of samples to average (default: 10)
+   * `samples`   - Number of samples to average (default: 125, ~1.25 s per
+   *               sensor at 10 ms/sample, ~5 s for the 4 default sensors)
    * 
    * `Returns` - `true` if calibration successful, `false` if disabled or invalid port
    */
-  bool calBaseline(ColorSensorId sensorNum, uint8_t samples = 10);
+  bool calBaseline(ColorSensorId sensorNum, uint8_t samples = CALIBRATION_SAMPLES);
   /**
    * Get the calibrated baseline for a sensor
    * `sensorNum` - Sensor ID (`CL1` - `CL8`)

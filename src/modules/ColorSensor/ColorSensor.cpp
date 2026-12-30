@@ -285,7 +285,7 @@ bool ColorSensor::calBaseline(ColorSensorId n, uint8_t samples)
   // Return early if the sensor port is invalid or disabled
   if (!portValidCheck(n) || !isEnabled(n)) { return false; }
 
-  if (samples == 0) { samples = 10; } // Default to 10 samples if not specified
+  if (samples == 0) { samples = CALIBRATION_SAMPLES; } // Default to 125 samples (~1.25 s) if not specified
 
   uint32_t sumH = 0, sumS = 0, sumL = 0;
   uint8_t  count = 0;

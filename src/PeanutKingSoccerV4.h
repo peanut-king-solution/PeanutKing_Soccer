@@ -236,11 +236,13 @@ public:
    */
   HSL colorSensorReadHSL(SensorPos pos);
   /**
-   * Calibrate the baseline for a color sensor at the specified position
+   * Calibrate the baseline for a color sensor at the specified position.
+   * Move the robot around the green field while this runs so the baseline
+   * averages over the field instead of a single spot.
    * `pos` - Physical position (`Front`, `Right`, `Back`, `Left`)
-   * `samples` - Number of samples to take for calibration (default: 10)
+   * `samples` - Number of samples to take for calibration (default: 125, ~5 s for 4 sensors)
    */
-  void colorSensorCalBaseline(SensorPos pos, uint8_t samples = 10);
+  void colorSensorCalBaseline(SensorPos pos, uint8_t samples = CALIBRATION_SAMPLES);
   /**
    * Get the calibrated baseline for a color sensor
    * `pos` - Physical position (`Front`, `Right`, `Back`, `Left`)
