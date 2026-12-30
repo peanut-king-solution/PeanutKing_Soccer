@@ -478,7 +478,7 @@ void loop() {
 | `bool` | `compassCorrectEnabled` | Enables or disables **compass correction for movement**. When enabled, the robot will always try to facing the default direction (0 degrees) | `true` |
 | `bool` | `outBoundPreventEnabled` | Enables or disables **out-of-bounds prevention**. When enabled, the robot will move to opposite side if it detects that it is about to go out of bounds | `false` |
 
-> **Note**: `outBoundPreventEnabled` is not implemented yet. It is planned for future releases.
+> **Note**: Out-of-bounds prevention slows the robot towards the white line (`movement.strengthSplitPct` below) and reverses inward above it. Tune via `robot.movement.escapeSpeedMin/escapeSpeedMax/softMinSpeed/slowCurvePower/strengthSplitPct`.
 
 ### Functions of Movement control
 
@@ -720,7 +720,16 @@ bool isWhiteLine(SensorPos pos);
 | `true` | The color sensor detects a white line. |
 | `false` | The color sensor does not detect a white line. |
 
-The implementation uses `greenHue / 8` as the hue margin and checks hue only. During `robot.init()`, only currently enabled color sensors are calibrated (by default CL1–CL4).
+The implementation uses `greenHue / 10` as the hue margin and checks hue only. During `robot.init()`, only currently enabled color sensors are calibrated (by default CL1–CL4).
+
+#### getWhiteLineStrength / getWhiteLinePercent / getWhiteLineThreshold
+
+```cpp
+int16_t getWhiteLineStrength(SensorPos pos);
+int16_t getWhiteLinePercent(SensorPos pos);
+```
+
+**Description**: `getWhiteLineStrength` returns `currentHue - baseline.greenHue`. `getWhiteLinePercent` returns that strength as 0–100% of the threshold (`baseline.greenHue / 10`); 100 means white line. Used by out-of-bounds prevention.
 
 #### colorSensorCalBaseline
 

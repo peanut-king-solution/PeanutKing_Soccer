@@ -265,7 +265,7 @@ The V4 wrapper `robot.move()` reads compass + 4 white-line sensors, selects the 
 | Enable Flag | Default | Description |
 |-------------|---------|-------------|
 | `compassCorrectEnabled` | `true` | Enable compass correction |
-| `outBoundPreventEnabled` | `false` | Enable out-of-bounds prevention (⚠️ requires `outBoundPrevent`/`correctedMove` to be implemented) |
+| `outBoundPreventEnabled` | `false` | Enable out-of-bounds prevention (white-line slow-down + inward reverse) |
 
 ```cpp
 // Both features off -> plain omnidirectional movement
@@ -273,13 +273,13 @@ robot.compassCorrectEnabled = false;
 robot.outBoundPreventEnabled = false;
 robot.move(45, 100);
 
-// Compass correction only (out-of-bounds prevention not yet implemented)
+// Compass correction only
 robot.compassCorrectEnabled = true;
 robot.outBoundPreventEnabled = false;
 robot.move(45, 100);
 ```
 
-> **Note:** `outBoundPreventEnabled` defaults to `false` until `outBoundPrevent()`/`correctedMove()` logic is implemented. Enabling both flags currently calls the *zeroed* stub methods.
+> **Note:** `outBoundPreventEnabled` defaults to `false`. White-line handling is split at `movement.strengthSplitPct`: below it the movement slows towards `movement.softMinSpeed`, above it movement stops and an inward reverse vector ramps from `movement.escapeSpeedMin` to `movement.escapeSpeedMax`.
 
 #### Data Structure
 
@@ -293,8 +293,8 @@ robot.move(45, 100);
 |--------|-------------|
 | `byAngle(float mAngle, float mSpeed, float rotate)` | Compute wheel speeds at angle, `mAngle` = `0-360°`, `mSpeed` = `0-255`, `rotate` = `-255~+255` |
 | `withCorr(float mAngle, float mSpeed, float compassReading)` | Compute wheel speeds with compass PID correction, maintains heading |
-| `outBoundPrevent(float mAngle, float mSpeed, bool isOutBound[4])` | Compute wheel speeds to prevent moving out of bounds — ⚠️ TODO (returns zeroed speeds) |
-| `correctedMove(float mAngle, float mSpeed, float compassReading, bool isOutBound[4])` | Combined compass + out-of-bounds prevention — ⚠️ TODO (returns zeroed speeds) |
+| `outBoundPrevent(float mAngle, float mSpeed, const int16_t whitePct[4])` | Compute wheel speeds to prevent moving out of bounds (`whitePct` = white-line strength 0-100 per position) |
+| `correctedMove(float mAngle, float mSpeed, float compassReading, const int16_t whitePct[4])` | Combined compass + out-of-bounds prevention |
 
 This class computes wheel speeds and returns a `WheelSpeeds` struct; it does **not** drive motors directly. You can use the `robot.move()` wrapper to read sensors and drive motors automatically. Or you can directly call the low-level methods to compute wheel speeds and then drive motors by the functions in Motor (see [Motor — Motor Control](#motor--motor-control)).
 
@@ -316,7 +316,7 @@ robot.movement.converter.flip();      // Flip 180° (CW <-> CCW)
 robot.move(90, 100, 50);            // Move 90° at speed 100, rotate 50
 ```
 
-> `outBoundPrevent()` and `correctedMove()` are **not yet implemented** — they return zeroed wheel speeds. Do not rely on out-of-bounds prevention.
+> `whitePct` comes from `robot.getWhiteLinePercent(pos)` (0-100, where 100 = white line).
 
 #### Tuning Parameters
 
@@ -324,6 +324,11 @@ robot.move(90, 100, 50);            // Move 90° at speed 100, rotate 50
 |--------|------|---------|-------------|
 | `compassDeadZone` | `float` | `0.05` | Compass rotation dead zone — errors below this are ignored to prevent oscillation |
 | `minRotateSpeed` | `float` | `60.0` | Minimum rotation speed — PID correction smaller than this is clamped up so the robot still turns |
+| `escapeSpeedMin` | `int16_t` | `80` | Reverse speed when entering the reverse zone |
+| `escapeSpeedMax` | `int16_t` | `200` | Escape speed at strength 100% (white line) |
+| `softMinSpeed` | `int16_t` | `75` | Minimum speed while slowing down before the white line |
+| `slowCurvePower` | `float` | `2.7` | Slow-down curve exponent (>1 = slows down earlier) |
+| `strengthSplitPct` | `int16_t` | `60` | Strength percent where slow-down ends and reverse starts |
 | `motorPID` | `PIDController` | `Kp=300.0, Ki=1.0, Kd=2.0` | Compass correction PID controller — tune via `motorPID.setKp()` etc. |
 | `converter` | `Converter` | reset | Movement coordinate system — via `converter.rotate()`/`converter.flip()`/`converter.reset()` |
 
@@ -339,7 +344,7 @@ void setup() {
 
   // movement configuration: enable compass correction and out-of-bounds prevention
   robot.compassCorrectEnabled = true;
-  robot.outBoundPreventEnabled = false; // not yet implemented
+  robot.outBoundPreventEnabled = true; // enable out-of-bounds prevention
 
   // motor configuration: assign which motor port controls which wheel position
   // Default: RF=M1, RB=M2, LB=M3, LF=M4 (no configuration needed)
@@ -1386,7 +1391,7 @@ robot.movement.motorPID.setKd(1.0);     // Tune derivative gain
 
 | Feature | Location | Status |
 |---------|----------|--------|
-| `Movement::outBoundPrevent()` / `correctedMove()` | `Movement.cpp` | Stubs returning zeroed speeds — out-of-bounds prevention not implemented |
+| `Movement::outBoundPrevent()` / `correctedMove()` | `Movement.cpp` | White-line slow-down + inward reverse vector, optional compass correction |
 | `bluetoothRemote()` | `PeanutKingSoccerV4.cpp` | Partial — connection check + handling only; full remote strategy not implemented |
 
 ### 🟢 Minor Issues
